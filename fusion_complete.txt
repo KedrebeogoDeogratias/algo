@@ -1,0 +1,2696 @@
+NOM DU FICHIER : 743446_Europe.txt 
+ 
+Portugal Espagne Andorre France Belgique Pays-Bas Luxembourg Allemagne Suisse Monaco Italie Pologne Czechi	Slovaquie Autriche Hongrie Slovenie Croatie Bosnie Yougoslavie Roumanie
+Portugal	Espagne
+Espagne	Portugal	Andorre France
+Andorre	Espagne	France
+France	Espagne	Andorre	Belgique		Luxembourg	Allemagne	Suisse	Monaco	Italie
+Belgique	France	Pays-Bas	Luxembourg	Allemagne
+Pays-Bas	Belgique	Allemagne
+Luxembourg	France	Belgique	Allemagne
+Allemagne	France	Belgique	Pays-Bas	Luxembourg	Suisse	Pologne	Czechi	Autriche
+Suisse	France	Allemagne	Italie	Autriche
+Monaco	France
+Italie	France	Suisse	Autriche	Slovenie
+Pologne	Allemagne	Czechi	Slovaquie
+Czechi	Allemagne	Pologne	Slovaquie	Autriche	
+Slovaquie	Pologne	Czechi	Autriche	Hongrie
+Autriche	Allemagne	Suisse	Italie	Czechi	Slovaquie	Hongrie	Slovenie
+Hongrie	Slovaquie	Autriche	Slovenie	Croatie	Yougoslavie	Roumanie
+Slovenie	Italie	Autriche	Hongrie	Croatie
+Croatie	Hongrie	Slovenie	Bosnie	Yougoslavie
+Bosnie	Croatie	Yougoslavie
+Yougoslavie	Croatie	Bosnie	Hongrie	Roumanie
+Roumanie	Hongrie	Yougoslavie 
+-------------------------- 
+ 
+NOM DU FICHIER : 743451_Laby.txt 
+ 
+0	-1	0	0	0	0	0	0
+0	0	0	-1	0	-1	-1	0
+0	-1	-1	-1	0	-1	0	-1
+0	0	0	0	0	-1	0	0
+0	-1	0	-1	-1	0	0	0
+0	-1	0	0	0	0	-1	0
+0	-1	-1	-1	-1	-1	0	0
+0	0	0	0	0	0	0	0
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 750571_Infiltration.txt 
+ 
+4	6	1	3	2
+1	4	3	7	6
+3	4	5	2	8
+6	2	3	4	1
+4	5	5	2	3 
+-------------------------- 
+ 
+NOM DU FICHIER : 750572_Ordonnancement.txt 
+ 
+#num	d	f	v
+0	0	0	0
+1	1	3	2
+2	1	5	4
+3	4	7	4
+4	2	8	5
+5	7	9	2
+6	6	12	3 
+-------------------------- 
+ 
+NOM DU FICHIER : Sac a dos.txt 
+ 
+#objet	prix	poids
+0	0	0
+1	4	5
+2	4	7
+3	3	2
+4	3	2
+5	5	6
+6	5	8
+7	3	3
+8	3	4
+9	5	9
+10	6	11
+11	5	8
+12	5	7
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : Sudoku.txt 
+ 
+0	8	0	7	9	0	0	0	0
+0	0	0	0	0	2	0	9	0
+0	0	3	0	0	8	4	5	0
+0	0	8	0	0	0	0	0	1
+0	9	6	0	0	0	3	7	0
+3	0	0	0	0	0	2	0	0
+0	3	2	5	0	0	9	0	0
+0	4	0	8	0	0	0	0	0
+0	0	0	0	6	4	0	2	0 
+-------------------------- 
+ 
+NOM DU FICHIER : 742358_solutions_td4.py 
+ 
+import random
+
+##############
+# exercice 1 #
+##############
+
+# plateau de jeu
+# 3 états possibles :
+# '.' = vide
+# 'X' = joueur 1
+# 'O' = joueur 2
+plateau = [
+    ['.', '.', '.'],
+    ['.', '.', '.'],
+    ['.', '.', '.']
+]
+  
+    
+# évaluation de l'état du jeu 
+# en cours / match nul = 0
+# joueur 1 gagné = 1
+# joueur 2 gagné = -1
+def evaluate(plateau):
+    # lignes
+    for i in range(3):
+        if plateau[i][0] == plateau[i][1] == plateau[i][2]:
+            if plateau[i][0] == 'X':
+                return 1
+            elif plateau[i][0] == 'O':
+                return -1
+
+    # colonnes
+    for i in range(3):
+        if plateau[0][i] == plateau[1][i] == plateau[2][i]:
+            if plateau[0][i] == 'X':
+                return 1
+            elif plateau[0][i] == 'O':
+                return -1
+
+    # diagonales
+    if plateau[0][0] == plateau[1][1] == plateau[2][2]:
+        if plateau[0][0] == 'X':
+            return 1
+        elif plateau[0][0] == 'O':
+            return -1
+    if plateau[0][2] == plateau[1][1] == plateau[2][0]:
+        if plateau[0][2] == 'X':
+            return 1
+        elif plateau[0][2] == 'O':
+            return -1
+
+    # Aucun gagnant
+    return 0
+
+
+# coups valides
+def get_valid_moves(plateau):
+    moves = []
+    for i in range(3):
+        for j in range(3):
+            if plateau[i][j] == '.':
+                moves.append([i, j])
+    return moves
+
+    
+# score minimax 
+def minimax(plateau, joueur) :  
+    score = evaluate(plateau) 
+  
+    # fin de récursivité : 
+    # un joueur a gagné
+    if score == 1 or score == -1 :
+        return score
+    # match nul (plus de coups valides mais personne n'a gagné)
+    if not get_valid_moves(plateau) : 
+        return 0
+    
+    best = -float('inf') if joueur == 'X' else float('inf') 
+    for i in get_valid_moves(plateau) : # on parcourt toutes les suites possibles de coups
+        plateau[i[0]][i[1]] = joueur
+        # récursivité
+        best = max(best, minimax(plateau, 'O')) if joueur == 'X' else min(best, minimax(plateau, 'X')) 
+        plateau[i[0]][i[1]] = '.' # backtrack (tous les coups sont temporaires)
+    return best # meilleur résultat 
+    
+    
+# évaluation de tous les coups possibles pour trouver le meilleur
+def find_best_move(plateau, joueur) : 
+    best_val = -float('inf') if joueur == 'X' else float('inf')
+    best_move = None
+  
+    # évaluation du score de tous les coups possibles
+    for i in get_valid_moves(plateau) :              
+        plateau[i[0]][i[1]] = 'X' if joueur == 'X' else 'O'
+        # score du coup
+        move_val = minimax(plateau, 'O') if joueur == 'X' else minimax(plateau, 'X')
+        plateau[i[0]][i[1]] = '.' # on enlève le coup temporaire
+  
+        # màj meilleur coup
+        if (joueur == 'X' and move_val > best_val) or (joueur == 'O' and move_val < best_val) :                 
+            best_move = i 
+            best_val = move_val 
+  
+    return best_move 
+
+
+# partie 
+plateau = [
+    ['.', '.', '.'],
+    ['.', '.', '.'],
+    ['.', '.', '.']
+]
+
+current_joueur = 'X'
+first_move = True
+
+while True:    
+    if first_move: # coup aléatoire
+        move = random.choice(get_valid_moves(plateau))
+        first_move = False
+    else: # meilleur coup
+        move = find_best_move(plateau, current_joueur)
+        
+    plateau[move[0]][move[1]] = current_joueur
+    
+    # vérification fin de partie
+    score = evaluate(plateau)
+    if score == 1:
+        print("Le joueur X gagne !")
+        for row in plateau:
+            print(" ".join(row))
+        break
+    elif score == -1:
+        print("Le joueur O gagne !")
+        for row in plateau:
+            print(" ".join(row))
+        break
+    elif len(get_valid_moves(plateau)) == 0:
+        print("Match nul !")
+        for row in plateau:
+            print(" ".join(row))
+        break
+    
+    # affichage du plateau
+    for row in plateau:
+        print(" ".join(row))
+    print()
+    
+    # Changer de joueur
+    current_joueur = 'O' if current_joueur == 'X' else 'X'
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 742359_solutions_td5.py 
+ 
+from time import perf_counter
+
+##############
+# exercice 1 #
+##############
+
+
+# fibonacci récursive standard
+def fibonacci(n):
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+    else:
+        return fibonacci(n-1) + fibonacci(n-2)
+
+# fibonacci avec mémoïsation
+def fibonacci_memo(n, memo={}):
+    if n in memo:
+        return memo[n]
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+    else:
+        memo[n] = fibonacci_memo(n-1, memo) + fibonacci_memo(n-2, memo)
+        return memo[n]
+
+
+# fibonacci avec tabulation
+def fibonacci_tab(n):
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+    
+    fib = [0] * (n+1)
+    fib[0] = 0
+    fib[1] = 1
+    
+    for i in range(2, n+1):
+        fib[i] = fib[i-1] + fib[i-2]
+    
+    return fib[n]
+
+fibonacci_start = perf_counter() 
+fibonacci(35)
+fibonacci_stop = perf_counter() 
+
+fibonacci_memo_start = perf_counter() 
+fibonacci_memo(35)
+fibonacci_memo_stop = perf_counter() 
+
+fibonacci_tab_start = perf_counter() 
+fibonacci_tab(35)
+fibonacci_tab_stop = perf_counter() 
+
+print(f"Fibonacci récursive naive : {fibonacci_stop-fibonacci_start} s")
+print(f"Fibonacci avec mémoïsation : {fibonacci_memo_stop-fibonacci_memo_start} s")
+print(f"Fibonacci avec tabulation : {fibonacci_tab_stop-fibonacci_tab_start} s")
+
+
+##############
+# exercice 2 #
+##############
+
+# en récursif : fonctionnement similaire au problème du sac à dos, mais avec un nombre illimité de chaque objet
+# backtrack avec recherche de la meilleure solution 
+# on effectue le backtrack dès que la somme de tous les timbres choisis est supérieure à la somme recherchée à la base
+
+# problèmes intermédiaire : pour une somme finale S, trouver le nombre mimimum de timbres pour atteindre chaque valeur entre 0 et S
+
+# utilisation des solutions intermédiaires : pour une somme recherchée S, pour une valeur de timbre V, 
+# si on connaît le nombre de timbres minimum pour atteindre S-V, il suffit d'y ajouter 1
+# on peut alors parcourir toutes les valeurs V différentes et retenir celle qui donne un nombre de timbres le plus bas
+
+
+# nombre minimum de timbres (tabulation)
+def min_stamps(stamps, n):
+    ms = [float('inf')] * (n + 1)
+    ms[0] = 0
+
+    for i in range(1, n + 1):
+        for stamp in stamps:
+            if i - stamp >= 0:
+                ms[i] = min(ms[i], ms[i - stamp] + 1)
+
+    return ms[n] if ms[n] != float('inf') else -1
+
+
+# retourne également la liste des timbres
+def min_stamps_with_list(stamps, n):
+    ms = [float('inf')] * (n + 1)
+    ms[0] = 0 
+
+    last_stamp = [-1] * (n + 1)
+
+    for i in range(1, n + 1):
+        for stamp in stamps:
+            if i - stamp >= 0 and ms[i - stamp] + 1 < ms[i]:
+                ms[i] = ms[i - stamp] + 1
+                last_stamp[i] = stamp 
+
+    if ms[n] == float('inf'):
+        return -1, [] 
+
+    stamps_used = []
+    while n > 0:
+        stamp = last_stamp[n]
+        stamps_used.append(stamp)
+        n -= stamp
+
+    return ms[-1], stamps_used
+
+stamps = [100, 10, 5, 1, 9, 55, 5]
+for i in range(1, 10) :
+    stamp_amt, stamps_used = min_stamps_with_list(stamps, i)
+    print(f"Minimum de timbres nécessaires pour {i} : {stamp_amt}")
+    print(f"Les timbres utilisées : {stamps_used}")
+
+# somme inexistante
+stamps = [2]
+n = 3
+stamp_amt, stamps_used = min_stamps_with_list(stamps, n)
+print(f"Minimum de timbres nécessaires pour {n} : {stamp_amt}")
+print(f"Les timbres utilisées : {stamps_used}")
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 743447_Laby.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Sep 30 15:20:25 2025
+
+@author: pa_bisgambiglia
+"""
+import numpy as np
+import math
+import copy
+
+Lab = np.loadtxt('Laby.txt')
+#Trouve=False
+Arrivee=[Lab.shape[0]-1,Lab.shape[1]-1]
+
+solution = []
+
+def acceptable(e):
+    global Lab
+    if ((e[0]==-1) or (e[0]==Lab.shape[0])) : return False
+    if ((e[1]==-1) or (e[1]==Lab.shape[1])) : return False
+    if Lab[e[0],e[1]]==0 : return True
+    return False
+
+def chercher_chemin(ei):
+    global Lab, solution
+    if ei==Arrivee :
+        if len(solution)==0 : 
+            solution=copy.deepcopy(Lab) 
+        elif len(np.where(Lab==1)[0])<len(np.where(solution==1)[0]) :
+            solution=copy.deepcopy(Lab)
+        #Trouve=True ; Lab[ei[0],ei[1]]=1
+        return
+    for e in [[ei[0], ei[1]+1], [ei[0]+1,ei[1]], [ei[0],ei[1]-1], [ei[0]-1,ei[1]]]:
+        if acceptable(e):
+            Lab[ei[0],ei[1]]=1
+            chercher_chemin(e)
+            #if Trouve : return
+            Lab[ei[0],ei[1]]=0
+
+chercher_chemin([0,0])
+     
+-------------------------- 
+ 
+NOM DU FICHIER : 743448_Reines.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Oct  6 09:36:34 2025
+
+@author: pa_bisgambiglia
+"""
+
+Positions=[]
+nbReines=8
+Trouve=False
+
+def acceptable(p, e):
+    global Positions
+    if p in Positions : return False
+    for i, v in enumerate(Positions) :
+        if abs(i-e)==abs(p-v) : return False
+    return True
+
+def placer_reines(e):
+    global Positions, Trouve
+    if e==nbReines :
+        Trouve=True ; return
+    for p in range(8) :
+        if acceptable(p,e) :
+            Positions.append(p)
+            placer_reines(e+1)
+            if Trouve==True : return
+            del Positions[-1]
+            
+placer_reines(0)
+     
+-------------------------- 
+ 
+NOM DU FICHIER : 743449_Sacados.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Sat Sep 27 15:47:59 2025
+
+@author: pa_bisgambiglia
+"""
+
+import numpy as np
+import random as rd
+import copy
+
+objets = np.loadtxt("Sac a dos.txt", dtype=int)
+Weight = 15
+
+solution={ "objets" : [],
+          "poids" : 0,
+          "prix" : 0
+          }
+
+sac={ "objets" : [],
+          "poids" : 0,
+          "prix" : 0
+          }
+
+def recherche(o):
+    global sac, solution, Weight
+    if sac["prix"]>solution["prix"]:
+        solution=copy.deepcopy(sac)
+    if o>=len(objets) : return 
+    #Ajout de l'objet o s'il peut être mis dans le sac
+    if (sac["poids"]+objets[o][2])<=Weight :
+        sac["objets"].append(o)
+        sac["prix"] += objets[o][1]
+        sac["poids"] += objets[o][2]
+        recherche(o+1)
+        del sac["objets"][-1]
+        sac["prix"] -= objets[o][1]
+        sac["poids"] -= objets[o][2]
+    recherche(o+1)
+    
+recherche(0)
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 743450_Sudoku.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Oct  6 10:19:36 2025
+
+@author: pa_bisgambiglia
+"""
+
+import numpy as np
+sudoku = np.loadtxt('Sudoku.txt')
+CasesVides=np.where(sudoku==0)
+Trouve=False
+compter=0
+
+def acceptable(i,e) :
+    global sudoku, CasesVides
+    x=CasesVides[0][e] ; y=CasesVides[1][e] 
+    if i in sudoku[x,:] : return False
+    if i in sudoku[:,y] : return False
+    u = (x//3)*3 ; v = (y//3)*3
+    if i in sudoku[u:u+3,v:v+3] : return False
+    return True
+
+def remplir(e):
+    global sudoku, CasesVides, Trouve, compter
+    compter += 1
+    if e==len(CasesVides[0]) :
+        Trouve=True ; return
+    for i in range(1,10) :
+        if acceptable(i,e):
+            sudoku[CasesVides[0][e], CasesVides[1][e]]=i
+            remplir(e+1)
+            if Trouve : return 
+            sudoku[CasesVides[0][e], CasesVides[1][e]]=0
+
+remplir(0) 
+-------------------------- 
+ 
+NOM DU FICHIER : 743454_Hanoi.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Sep 30 13:57:30 2025
+
+@author: pa_bisgambiglia
+"""
+
+TA = [i for i in range(4,0,-1)]
+TB = []
+TC = []
+
+def Hanoi(N, A, B, C, nomA, nomB, nomC):
+    if N==1 :
+        val=A[-1]
+        B.append(A[-1])
+        del A[-1]
+        print(f'Déplacer {val} de {nomA} vers {nomB}')
+    else:
+        Hanoi(N-1, A, C, B, nomA, nomC, nomB)
+        Hanoi(1, A, B, C, nomA, nomB, nomC)
+        Hanoi(N-1, C, B, A, nomC, nomB, nomA)
+
+Hanoi(len(TA), TA, TB, TC, "A", "B", "C") 
+-------------------------- 
+ 
+NOM DU FICHIER : 744247_ColorSearch.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Oct 13 08:45:56 2025
+
+@author: pa_bisgambiglia
+"""
+
+class CSP() :
+    #Définition et initialisation des propriétés de l'application : Toutes les variables sont des dictionnaires
+    #   1 - Pays est un dictionnaire indexé sur les pays, la valeur correspond a la couleur du pays
+    #           les pays sont obtentus a partir de la premier ligne du fichier 
+    #   2 - Poue chaque pays les contraintes correspondent à la liste des pays qui ont une frontière avec le pays 
+    #           le pays et ses voisins sont obtenus en parcourant toutes les lignes (restantes) du fichier 
+    #           le pays est le premier de chaque liste, les autres sont ses voisins
+    #   3 - Les domaines des pays correspondent à la liste des couleurs qu'ils peuvent prendre
+    def __init__(self, name):
+        filin = open(name, 'r')
+        #Récupération des variables (liste des pays) à partir de la première ligne du fichier
+        self.Pays = { pays : '' for pays in filin.readline().split()}
+        #Lecture des ligne restantes et fermeture du flot vers name 
+        lines = filin.readlines(); filin.close()
+        self.Contraintes = {line.split()[0] : line.split()[1:] for line in lines}
+        self.Domaines = {pays : ['Rouge', 'Bleu', 'Jaune', 'Vert'] for pays in self.Pays}
+    
+    #La méthode MRV recherche quel pays doit être sélectionné en premier. Le choix se porte
+    #   dans un premier temps les pays qui ont le plus petit domaine et ensuite sur ceux qui 
+    #   partagent le plus de contraintes avec des pays non encore coloriés.
+    def MRV(self):
+        #Recherche des pays non colorisés
+        nonAffectes=[ pays for pays in self.Pays if self.Pays[pays]==""]
+        #Si tous les pays sont coloriés arrete la récursivité
+        if len(nonAffectes)==0 : return [], True
+        #On chercher quel est la taille du plus petit domaine des pays non encore colorisé 
+        minMRV = min(len(self.Domaines[pays]) for pays in nonAffectes)
+        #On sélection dans MRVs tous les pays qui ont des domaines de la taille minMRV
+        MRVs = [pays for pays in nonAffectes if len(self.Domaines[pays])==minMRV]
+        #Si un seul pays a la taille minimum on n'a pas besoin de poursuivre sur les contraintes
+        if len(MRVs)==1 : return MRVs, False
+        #Pour chaque pays avec le plus petit domaine (qui appartiennent à MRVs) on calcul le nomnbre 
+        #de voisins non encore colorisé (c'est à dire self.Pays[x]=="") 
+        Degrees = { pays : len([x for x in self.Contraintes[pays] if self.Pays[x]==""]) 
+                       for pays in MRVs}
+        #Degrees est un dictionnaires qui pour chaque pays présélectionnés on a le nombre de voisins impactés
+        #`On récupère donc les pays qui impactent le plus de voisins.
+        DHs = [pays for pays in Degrees if Degrees[pays]==max(Degrees.values())]
+        return DHs, False
+    
+    #Cette fonction classe l'ordre dans lequel doivent être choisi les couleurs 
+    #On va choisir en priorité de prendre une couleur qui invalide le moins de valeurs sur ses voisins non encore colorisés
+    def colors(self, pays):
+        #On recherche quels sont les voisins de pays, qui ne sont pas encore coloriés
+        nonAffectes=[x for x in self.Contraintes[pays] if self.Pays[x]==""]
+        #Dans le cas tous ses voisins sont déjà coloriés, le choix de la couleur n'a pas d'importance
+        if len(nonAffectes)==0 : return self.Domaines[pays]
+        #On va chercher pour toutes les couleurs possibles pour pays le nombre de voisins qu'elle impacte
+        impacts = {C : len([x for x in nonAffectes if C in self.Domaines[x]]) for C in self.Domaines[pays]}
+        listColor=sorted(impacts, key=lambda C : impacts[C])
+        return listColor
+        
+europe = CSP('europe.txt')
+Trouve = False
+
+def backtracking_search():
+    global europe, Trouve
+    #On recherche quel pays choisir en premier en fonction du MRV puis du degré
+    MRVs, Trouve = europe.MRV()
+    #Si toutes les pays ont été coloriés on arrête le backtraking
+    if Trouve : return 
+    #On choisi un pays au hasard, le premier fait l'affaire 
+    pays = MRVs[0]
+    #On classe les couleurs à mettre dans pays dans l'ordre de l'impact minimum qu'elles peuvent avoir 
+    listColor=europe.colors(pays)
+    for color in listColor :
+        #On met à jour la couleur du pays 
+        europe.Pays[pays]=color
+        #On recherche tous les voisins de payx qui seront modifiés par cette couleur
+        #   Les voisins affectés sont ceux qui ne sont pas coloriés et qui ont la couleur dans leur domaine
+        paysModifier=[x for x in europe.Contraintes[pays] 
+                if europe.Pays[x]=="" and color in europe.Domaines[x]]
+        #On supprime la couleur des voisins affectés
+        for x in paysModifier :
+            europe.Domaines[x].remove(color)
+        backtracking_search()
+        if Trouve : return 
+        #On enléve la couleur affectée précédement
+        europe.Pays[pays]=""
+        #backtrancking - on remet la couleur dans tous les voisins modifiés et la valeur nulle dans pays
+        for x in paysModifier:
+            europe.Domaines[x].append(color)
+backtracking_search()
+        
+    
+     
+-------------------------- 
+ 
+NOM DU FICHIER : 744248_BSSudoku.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Oct 14 14:48:51 2025
+
+@author: pa_bisgambiglia
+"""
+import numpy as np
+
+class CSP():
+    def __init__(self, name):
+        self.grille = np.loadtxt(name, dtype=int)
+        self.size = len(self.grille)
+        self.domaines = ['' for x in range(self.size*self.size)]
+        cellulesVides = np.where(self.grille==0)
+        for x,y in zip(cellulesVides[0], cellulesVides[1]):
+            libres, occupees = self.cellules(x,y)
+            val = [self.grille[c[0],c[1]] for c in occupees]
+            self.domaines[x*self.size+y] = [i for i in range(1,10) if i not in val]
+        
+    def cellules(self,x, y):
+        libres = [(x,j) for j in range(9) if (j!=y) and (self.grille[x,j]==0)]        
+        occupees = [(x,j) for j in range(9) if (j!=y) and self.grille[x,j]!=0]
+        libres.extend([(i,y) for i in range(9) if (i!=x) and (self.grille[i,y]==0)])
+        occupees.extend([(i,y) for i in range(9) if (i!=x) and (self.grille[i,y]!=0)])
+        for i in range(3*(x//3),3*(x//3)+3):
+            for j in range(3*(y//3),3*(y//3)+3):
+                if (i==x) or (j==y) : continue
+                if self.grille[i,j]==0 : libres.append((i,j))
+                else : occupees.append((i,j))
+        return libres, occupees
+    
+    def MRV(self):
+        cV = np.where(self.grille==0)
+        if len(cV[0])==0 : return [], True
+        minMRV = min(len(self.domaines[x*self.size+y]) for x,y in zip(cV[0], cV[1]))
+        MRVs = [(x,y) for (x,y) in zip(cV[0], cV[1]) if len(self.domaines[x*self.size+y])==minMRV]
+        if len(MRVs)==1 : return MRVs, False
+        Degrees=[]
+        for c in MRVs :
+            libres, occupees = self.cellules(c[0], c[1])
+            Degrees.append(len(libres))
+        DHs = [MRVs[i] for i in range(len(MRVs)) if Degrees[i]==max(Degrees)]
+        return DHs, False
+    
+    def valuesTriees(self,x ,y):
+        return self.domaines[x*self.size+y]
+
+sudoku = CSP('Sudoku.txt')
+Trouve = False
+compteur = 0
+
+def backtracking_search():
+    global sudoku, Trouve, compteur
+    compteur += 1
+    MRVs, Trouve = sudoku.MRV()
+    if Trouve : return 
+    C = MRVs[0]
+    listeValeurs = sudoku.valuesTriees(C[0],C[1])
+    for val in listeValeurs:
+        sudoku.grille[C[0],C[1]]=val
+        libres, occupees = sudoku.cellules(C[0],C[1])
+        cellulesMod = [x for x in libres if val in sudoku.domaines[x[0]*sudoku.size+x[1]]]
+        for x in cellulesMod :
+            sudoku.domaines[x[0]*sudoku.size+x[1]].remove(val)
+        backtracking_search()
+        if Trouve : return 
+        sudoku.grille[C[0],C[1]]=0
+        for x in cellulesMod :
+            sudoku.domaines[x[0]*sudoku.size+x[1]].append(val)
+
+backtracking_search()
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 744797_solutions_td1.py 
+ 
+import random
+from datetime import datetime
+import unicodedata
+
+# exercice 1
+
+def factorielle(n):
+    if n == 0 or n == 1: # condition de sortie
+        return 1
+    else: # boucle
+        return n * factorielle(n - 1)
+
+# factorielle de n = n*(n-1)*(n-2)*(n-3) etc.
+#                  = n*factorielle de n-1
+
+print(4*3*2*1)
+print(factorielle(4))
+
+def carre(n): 
+    if n == 0:  # condition de sortie
+        return 0
+    else: # boucle
+        return carre(n - 1) + 2 * n - 1
+    
+print(carre(4))
+
+def pgcd(a, b):
+    if b == 0:
+        return a
+    else:
+        print("pgcd({a}, {b}) = pgcd({b}, {a \% b})")
+        return pgcd(b, a % b)
+
+print(pgcd(9, 18))
+print(pgcd(8, 18))
+
+def somme(a, b):
+    if b == 0:
+        return a
+    else:
+        return somme(a, b - 1) + 1
+
+print(somme(4, 6))
+
+def produit(a, b):
+    if b == 0:
+        return 0
+    else:
+        return produit(a, b - 1) + a
+
+print(produit(4, 3))
+
+# exercice 2
+
+def strip_accents(s):
+   return ''.join(c for c in unicodedata.normalize('NFD', s)
+                  if unicodedata.category(c) != 'Mn')
+
+def est_palindrome(chaine):
+    chaine = chaine.lower()
+    chaine = strip_accents(chaine)
+    chaine = ''.join(c for c in chaine if c.isalnum()) # enlever tous caractères non alphanumériques
+    
+    if len(chaine) <= 1:
+        return True
+    if chaine[0] != chaine[-1]: # 2 conditions de sortie
+        return False
+    return est_palindrome(chaine[1:-1])
+
+print(est_palindrome("élu par cette crapule"))
+print(est_palindrome("éric, notre valet, alla te laver ton ciré"))
+print(est_palindrome("cette phrase n'est pas un palindrome"))
+
+# exercice 3
+
+def partition(tableau, bas, haut):
+    pivot = bas # on choisit le premier élément comme pivot
+    tableau[pivot], tableau[haut] = tableau[haut], tableau[pivot] # échange
+    store = bas 
+
+    for i in range(bas, haut) :
+        if tableau[i] <= tableau[haut] :
+            tableau[i], tableau[store] = tableau[store], tableau[i] # échange
+            store += 1
+
+    tableau[store], tableau[haut] = tableau[haut], tableau[store] # échange
+
+    return store
+
+def quicksort(tab, bas, haut):
+    if bas < haut:
+        # partitionner le tableau et obtenir l'index du pivot
+        pivot = partition(tab, bas, haut)
+        # appliquer récursivement le tri sur les sous-tableaux
+        quicksort(tab, bas, pivot - 1)
+        quicksort(tab, pivot + 1, haut)
+
+# https://www.oreilly.com/api/v2/epubs/9780596516246/files/httpatomoreillycomsourceoreillyimages595750.png
+
+tableau = [33, 10, 55, 71, 29, 1, 20]
+quicksort(tableau, 0, len(tableau) - 1)
+print("Tableau trié :", tableau)
+
+# exercice 4
+
+def extraire_operandes_operateurs(expression):
+    elements = expression.split()
+    operandes = []
+    operateurs = []
+    
+    # Parcourir chaque élément de l'expression
+    for elem in elements:
+        # Si c'est un opérateur, on l'ajoute à la liste des opérateurs
+        if elem in ['+', '-', '*', '/']:
+            operateurs.append(elem)
+        # Sinon, c'est un opérande (nombre)
+        else:
+            operandes.append(int(elem))
+    
+    return operandes, operateurs
+
+def est_operateur(element):
+    return element in ['+', '-', '*', '/']
+
+def evaluer_polonaise(expression):
+    # récupérer le premier élément de la liste (opérateur ou opérande)
+    element = expression.pop(0)
+    
+    # si c'est un opérande (nombre), on retourne sa valeur
+    if not est_operateur(element):
+        return int(element)
+    
+    # sinon, c'est un opérateur, donc on fait deux appels récursifs pour les deux opérandes
+    operande_gauche = evaluer_polonaise(expression)
+    operande_droite = evaluer_polonaise(expression)
+    
+    # appliquer l'opérateur à ces deux opérandes
+    if element == '+':
+        return operande_gauche + operande_droite
+    elif element == '-':
+        return operande_gauche - operande_droite
+    elif element == '*':
+        return operande_gauche * operande_droite
+    elif element == '/':
+        return operande_gauche / operande_droite
+
+
+expression1 = "+ * 2 3 4".split() # (2*3) + 4
+expression2 = "* 2 + 3 4".split() # 2 * (3+4)
+
+print(evaluer_polonaise(expression1))
+print(evaluer_polonaise(expression2))
+
+def est_operateur_logique(element):
+    return element in ['and', 'or', 'not']
+
+def evaluer_polonaise_logique(expression):
+    # récupérer le premier élément de la liste (opérateur ou opérande)
+    element = expression.pop(0)
+    
+    # si c'est un opérande (booléen), on retourne sa valeur
+    if not est_operateur_logique(element):
+        return element == 'True'  # conversion de la chaîne en booléen
+    
+    # si c'est un opérateur, on traite en conséquence
+    if element == 'not':
+        # l'opérateur 'not' a besoin d'1 opérande
+        operande = evaluer_polonaise_logique(expression)
+        return not operande
+    else:
+        # les opérateurs 'and' et 'or' ont besoin de 1 opérande
+        operande_gauche = evaluer_polonaise_logique(expression)
+        operande_droite = evaluer_polonaise_logique(expression)
+        
+        if element == 'and':
+            return operande_gauche and operande_droite
+        elif element == 'or':
+            return operande_gauche or operande_droite
+
+expression1 = "and True or False False".split() # (False or False) and True
+expression2 = "or not False True".split() # (not False) or True
+
+print(evaluer_polonaise_logique(expression1)) 
+print(evaluer_polonaise_logique(expression2))
+
+# exercice 5
+
+def cardinal(x, L):
+    compteur = 0
+    
+    for i in L:
+        if i == x:
+            compteur += 1
+    
+    return compteur
+
+def a_majoritaire(tableau):
+    cardinaux = []
+    for i in tableau :
+        cardinaux.append(cardinal(i, tableau))
+
+    if max(cardinaux) >= len(tableau)/2 :
+        return True
+    return False
+
+def a_majoritaire_ameliore_1(tableau):
+    cardinaux = []
+    exclusion = []
+    for i in tableau :
+        if i not in exclusion :
+            cardinaux.append(cardinal(i, tableau))
+            exclusion.append(i)
+
+    if max(cardinaux) >= len(tableau)/2 :
+        return True
+    return False
+
+def a_majoritaire_ameliore_2(tableau):
+    cardinaux = []
+    exclusion = []
+    for i in range(len(tableau)) :
+        if tableau[i] not in exclusion :
+            cardinaux.append(cardinal(tableau[i], tableau[i:]))
+            exclusion.append(tableau[i])
+
+    if max(cardinaux) >= len(tableau)/2 :
+        return True
+    return False
+
+def a_majoritaire_ameliore_3(tableau):
+    cardinaux = []
+    exclusion = []
+    for i in range(len(tableau)) :
+        if tableau[i] not in exclusion :
+            if cardinal(tableau[i], tableau[:len(tableau)//2]) > 0 :
+                cardinaux.append(cardinal(tableau[i], tableau[i:]))
+            exclusion.append(i)
+
+    if max(cardinaux) >= len(tableau)/2 :
+        return True
+    return False
+
+def trouver_majoritaire_rec(T, debut, fin):
+    # si la sous-liste contient un seul élément
+    if debut == fin:
+        return T[debut], 1
+    
+    # diviser le tableau en deux parties
+    milieu = (debut + fin) // 2
+    majoritaire_gauche = trouver_majoritaire_rec(T, debut, milieu)[0]
+    majoritaire_droite = trouver_majoritaire_rec(T, milieu + 1, fin)[0]
+    
+    # si les deux moitiés ont le même majoritaire, on le retourne
+    if majoritaire_gauche == majoritaire_droite:
+        return majoritaire_gauche, cardinal(majoritaire_gauche, T)
+    
+    # sinon on compte les occurrences de chacun dans la totalité de la section actuelle
+    gauche_cardinal = cardinal(majoritaire_gauche, T[debut:fin+1])
+    droite_cardinal = cardinal(majoritaire_droite, T[debut:fin+1])
+    
+    # retourner celui qui a la majorité dans la section actuelle
+    if gauche_cardinal > (fin - debut + 1) // 2:
+        return majoritaire_gauche, cardinal(majoritaire_gauche, T)
+    elif droite_cardinal > (fin - debut + 1) // 2:
+        return majoritaire_droite, cardinal(majoritaire_droite, T)
+    else:
+        return -1, 0
+
+# comparaison du temps de calcul des différentes fonctions
+
+def generate_list_with_majority(length, majority_element):
+    majority_count = length // 2 + 1
+    other_count = length - majority_count
+    result = [majority_element] * majority_count + [random.randint(0, 9) for _ in range(other_count)]
+    random.shuffle(result)
+    return result
+
+def generate_list_without_majority(length):
+    result = []
+    for _ in range(length):
+        result.append(random.randint(0, 9))
+    return result
+
+list_with_majority = generate_list_with_majority(10000, 7)
+list_without_majority = generate_list_without_majority(10000)
+
+start = datetime.now()
+print("trouvé ", a_majoritaire(list_with_majority), "avec la fonction de base en ", datetime.now()-start)
+start = datetime.now()
+print("trouvé ", a_majoritaire(list_without_majority), "avec la fonction de base en ", datetime.now()-start)
+print()
+start = datetime.now()
+print("trouvé ", a_majoritaire_ameliore_1(list_with_majority), "avec la fonction améliorée 1 en ", datetime.now()-start)
+start = datetime.now()
+print("trouvé ", a_majoritaire_ameliore_1(list_without_majority), "avec la fonction améliorée 1 en ", datetime.now()-start)
+print()
+start = datetime.now()
+print("trouvé ", a_majoritaire_ameliore_2(list_with_majority), "avec la fonction améliorée 2 en ", datetime.now()-start)
+start = datetime.now()
+print("trouvé ", a_majoritaire_ameliore_2(list_without_majority), "avec la fonction améliorée 2 en ", datetime.now()-start)
+print()
+start = datetime.now()
+print("trouvé ", a_majoritaire_ameliore_3(list_with_majority), "avec la fonction améliorée 3 en ", datetime.now()-start)
+start = datetime.now()
+print("trouvé ", a_majoritaire_ameliore_3(list_without_majority), "avec la fonction améliorée 3 en ", datetime.now()-start)
+print()
+start = datetime.now()
+print("trouvé ", trouver_majoritaire_rec(list_with_majority, 0, len(list_with_majority)-1), "avec la fonction récursive en ", datetime.now()-start)
+start = datetime.now()
+print("trouvé ", trouver_majoritaire_rec(list_without_majority, 0, len(list_without_majority)-1), "avec la fonction récursive en ", datetime.now()-start)
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 745842_solutions_td2.py 
+ 
+import numpy as np
+from itertools import permutations
+from copy import deepcopy
+
+##############
+# exercice 1 #
+##############
+
+"""
+Fonction Existe(val):
+    Pour chaque i de 0 à Taille - 1:
+        Si Chemin[i] == val:
+            Retourner Vrai
+    Retourner Faux
+    
+Fonction AjouterFin(val):
+    Chemin[Taille] = val
+    Taille = Taille + 1
+
+Fonction SupprimerFin():
+    Si Taille > 0:
+        Taille = Taille - 1
+        Chemin[Taille] = vide
+
+Fonction TrouverChemin(Labyrinthe, N, M, x, y, Chemin, Taille):
+    index = x * m + y                        // calcule l'index
+    
+    Si x < 0 ou x >= N ou y < 0 ou y >= M:   // vérifie les limites du labyrinthe
+        Retourner Faux
+    Si Labyrinthe[index] == '#':             // vérifie si c'est un mur
+        Retourner Faux
+    Si index == (N * M) - 1 :                // si on atteint la sortie
+        AjouterFin(index, Chemin)
+        Afficher(Chemin)                     // affiche le chemin trouvé
+        Retourner Vrai
+    
+    Si Existe(index, Chemin):                // vérifie si déjà visité
+        Retourner Faux
+    
+    AjouterFin(index, Chemin)                // ajoute la position actuelle au chemin
+    Taille = Taille + 1
+
+    // Explorer les quatre directions
+    Si TrouverChemin(Labyrinthe, N, M, x + 1, y, Chemin, Taille):  // bas
+        Retourner Vrai
+    Si TrouverChemin(Labyrinthe, N, M, x - 1, y, Chemin, Taille):  // haut
+        Retourner Vrai
+    Si TrouverChemin(Labyrinthe, N, M, x, y + 1, Chemin, Taille):  // droite
+        Retourner Vrai
+    Si TrouverChemin(Labyrinthe, N, M, x, y - 1, Chemin, Taille):  // gauche
+        Retourner Vrai
+
+    SupprimerFin(Chemin)                      // retire la position si aucune direction ne mène à la sortie
+    Retourner Faux
+
+Initialiser Labyrinthe, N, M
+Chemin = []  // initialiser le tableau chemin
+Taille = 0   // initialiser la taille du chemin
+Si TrouverChemin(Labyrinthe, N, M, 0, 0, Chemin, Taille):
+    Afficher("Chemin trouvé")
+    Afficher(Chemin)
+Sinon:
+    Afficher("Aucun chemin trouvé")
+
+"""
+
+def existe(val, chemin):
+    return val in chemin
+
+def ajouter_fin(val, chemin):
+    chemin.append(val)
+
+def supprimer_fin(chemin):
+    if chemin:
+        chemin.pop()
+
+def trouver_chemin(labyrinthe, n, m, x, y, chemin):
+    index = x * m + y  
+
+    if x < 0 or x >= n or y < 0 or y >= m:
+        return False
+    if labyrinthe[index] == '#':
+        return False
+    if index == (n * m) - 1:
+        ajouter_fin(index, chemin)
+        print("Chemin trouvé:", chemin)
+        return True
+    
+    if existe(index, chemin):
+        return False
+    
+    ajouter_fin(index, chemin)
+
+    if (trouver_chemin(labyrinthe, n, m, x + 1, y, chemin) or 
+        trouver_chemin(labyrinthe, n, m, x - 1, y, chemin) or
+        trouver_chemin(labyrinthe, n, m, x, y + 1, chemin) or 
+        trouver_chemin(labyrinthe, n, m, x, y - 1, chemin)): 
+        return True
+
+    supprimer_fin(chemin)
+    return False
+
+labyrinthe = [
+    ' ', '#', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
+    ' ', '#', '#', ' ', '#', ' ', '#', '#', '#',
+    ' ', ' ', ' ', ' ', '#', ' ', ' ', ' ', ' ',
+    '#', '#', '#', '#', '#', ' ', '#', ' ', '#',
+    ' ', ' ', ' ', ' ', ' ', ' ', '#', ' ', ' ', 
+    '#', '#', ' ', '#', '#', '#', '#', '#', '#', 
+    ' ', ' ', ' ', '#', '#', ' ', ' ', ' ', ' ', 
+    ' ', ' ', ' ', ' ', ' ', ' ', '#', '#', ' '
+]
+m = 9
+n = 8
+
+chemin = []
+trouver_chemin(labyrinthe, n, m, 0, 0, chemin)
+
+
+# afficher
+def afficher_labyrinthe(labyrinthe, n, m, chemin):
+    labyrinthe_modifie = labyrinthe
+
+    for pos in chemin:
+        labyrinthe_modifie[pos] = '.'
+
+    for i in range(n):
+        ligne = ' '.join(labyrinthe_modifie[i * m:(i + 1) * m])
+        print(ligne)
+        
+afficher_labyrinthe(labyrinthe, n, m, chemin)
+
+
+# plus court chemin
+def trouver_plus_court_chemin(labyrinthe, n, m, x, y, chemin, meilleur_chemin):
+    index = x * m + y
+
+    if x < 0 or x >= n or y < 0 or y >= m:
+        return
+    if labyrinthe[index] == '#':
+        return
+    if index == (n * m) - 1:
+        ajouter_fin(index, chemin)
+        if meilleur_chemin[0] is None or len(chemin) < len(meilleur_chemin[0]):
+            meilleur_chemin[0] = chemin.copy()
+        supprimer_fin(chemin)
+        return
+    
+    if existe(index, chemin):
+        return
+    
+    ajouter_fin(index, chemin)
+
+    trouver_plus_court_chemin(labyrinthe, n, m, x + 1, y, chemin, meilleur_chemin)  
+    trouver_plus_court_chemin(labyrinthe, n, m, x - 1, y, chemin, meilleur_chemin)  
+    trouver_plus_court_chemin(labyrinthe, n, m, x, y + 1, chemin, meilleur_chemin)  
+    trouver_plus_court_chemin(labyrinthe, n, m, x, y - 1, chemin, meilleur_chemin)  
+
+    supprimer_fin(chemin)
+
+labyrinthe = [
+    ' ', ' ', ' ', ' ', ' ', '#', ' ', ' ', ' ',
+    ' ', '#', ' ', '#', ' ', '#', ' ', ' ', ' ',
+    ' ', '#', ' ', '#', ' ', '#', ' ', ' ', ' ',
+    ' ', '#', ' ', '#', ' ', '#', ' ', ' ', ' ',
+    ' ', '#', ' ', '#', ' ', '#', ' ', ' ', ' ', 
+    ' ', '#', ' ', '#', ' ', '#', ' ', ' ', ' ', 
+    ' ', '#', ' ', '#', ' ', '#', '#', '#', '#', 
+    ' ', ' ', ' ', '#', ' ', ' ', ' ', ' ', ' '
+]
+
+chemin = []
+meilleur_chemin = [None]  
+trouver_chemin(labyrinthe, n, m, 0, 0, chemin, meilleur_chemin)
+
+if meilleur_chemin[0]:
+    print("Le plus court chemin trouvé:", meilleur_chemin[0])
+else:
+    print("Aucun chemin trouvé.")
+
+afficher_labyrinthe(labyrinthe, n, m, chemin)
+
+##############
+# exercice 2 #
+##############
+
+# structures
+V = 5
+variables = {f'V{i+1}': False for i in range(V)}
+
+expressions = [
+    "and V1 not V5",               # I1
+    "or V2 and V3 V4",             # I2
+    "or not V1 not V2",            # I3
+    "or and V2 V4 and V3 not V5",  # I4
+    "or V3 and V2 V5"              # I5
+]
+
+
+# split
+interrupteurs = [expr.split() for expr in expressions]
+
+
+# test configuration
+def est_operateur_logique(element):
+    return element in ['and', 'or', 'not']
+
+def evaluer_polonaise_logique(expression):
+    element = expression.pop(0)
+    
+    if not est_operateur_logique(element):
+        return element == 'True' 
+    
+    if element == 'not':
+        operande = evaluer_polonaise_logique(expression)
+        return not operande
+    else:
+        operande_gauche = evaluer_polonaise_logique(expression)
+        operande_droite = evaluer_polonaise_logique(expression)
+        
+        if element == 'and':
+            return operande_gauche and operande_droite
+        elif element == 'or':
+            return operande_gauche or operande_droite
+
+def tester_configuration(variables, interrupteurs):    
+    variables_str = {k: str(v) for k, v in variables.items()}
+    
+    for expr in interrupteurs:
+        # créer une nouvelle liste à partir de l'expression pour l'évaluation
+        expr_evaluee = [variables_str.get(token, token) for token in expr]
+        if not evaluer_polonaise_logique(expr_evaluee) :
+            return False
+    
+    return True
+
+# recherche configuration
+def chercher_configuration(variables, interrupteurs, index=0):
+    if index == len(variables): # si toutes les variables ont été testées
+        if tester_configuration(variables, interrupteurs) : # si tous les interrupteurs sont ouverts
+            return variables
+        return None  # aucune configuration valide trouvée
+
+    variable = list(variables.keys())[index] # nom de la variable courante
+
+    variables[variable] = False # tester la valeur False pour la variable courante
+    result = chercher_configuration(variables, interrupteurs, index + 1)
+    if result:  # si une configuration valide est trouvée
+        return result
+
+    variables[variable] = True # pareil pour True
+    result = chercher_configuration(variables, interrupteurs, index + 1)
+    if result:
+        return result
+
+    return None # si aucune configuration valide n'est trouvée (donne if result = False)
+
+configuration = chercher_configuration(variables, interrupteurs)
+
+if configuration:
+    print("Configuration trouvée :", configuration)
+else:
+    print("Aucune configuration ne permet d'ouvrir tous les interrupteurs.")
+
+##############
+# exercice 3 #
+##############
+
+# createGround
+def createGround(width, depth, percent):
+    total_cells = width * depth # nombre total de cellules
+    num_non_porous = int(total_cells * (percent / 100)) # nombre de zones non poreuses
+    
+    # Créer un terrain rempli de zones poreuses (0)
+    ground = np.zeros((depth, width), dtype=int)
+    
+    # Choisir aléatoirement des indices pour placer les zones non poreuses
+    indices = np.random.choice(total_cells, num_non_porous, replace=False)
+    
+    # Placer des zones non poreuses (1) aux indices choisis
+    for index in indices:
+        row, col = divmod(index, width)
+        ground[row, col] = 1
+        
+    return ground
+
+terrain = createGround(5, 5, 30)  # 30% de zones non poreuses
+print(terrain)
+
+
+# accept
+def accept(ground, row, col):
+    if row < 0 or row >= ground.shape[0] or col < 0 or col >= ground.shape[1]:
+        return False  # hors des limites
+    
+    return ground[row, col] == 0 # True si la case est poreuse
+
+
+# infiltration
+def infiltration(ground, x, y):
+    if not accept(ground, x, y):
+        return  # case non valide, on ne fait rien
+
+    ground[x, y] = 2 # marquer comme remplie
+
+    # propagation
+    infiltration(ground, x + 1, y) 
+    infiltration(ground, x, y + 1)
+    infiltration(ground, x, y - 1)
+
+terrain = createGround(5, 5, 30)
+print("Terrain avant infiltration :")
+print(terrain)
+
+infiltration(terrain, 0, 2)  # on part du milieu
+print("Terrain après infiltration :")
+print(terrain)
+
+
+# toutes les infiltrations
+def infiltrations_toutes_entrees(ground):
+    for col in range(ground.shape[1]):
+        if accept(ground, 0, col):
+            infiltration(ground, 0, col)
+
+terrain = createGround(5, 5, 50)
+print("Terrain avant infiltrations :")
+print(terrain)
+
+infiltrations_toutes_entrees(terrain)
+print("Terrain après toutes les infiltrations :")
+print(terrain)
+
+
+# cavites
+def trouver_cavite(ground, x, y, cavite):
+    if not accept(ground, x, y):
+        return # case non poreuse ou déjà visitée
+    
+    ground[x, y] = 3 # case est visitée
+    cavite.append((x, y)) # ajouter à la cavité
+
+    trouver_cavite(ground, x + 1, y, cavite)
+    trouver_cavite(ground, x - 1, y, cavite)
+    trouver_cavite(ground, x, y + 1, cavite)
+    trouver_cavite(ground, x, y - 1, cavite) 
+
+def rechercher_cavites(ground):
+    infiltrations_toutes_entrees(terrain)
+    cavites = []
+
+    for x in range(ground.shape[0]):
+        for y in range(ground.shape[1]):
+            if accept(ground, x, y): # si case poreuse et non visitée (0)
+                cavite = []  # nouvelle cavité
+                trouver_cavite(ground, x, y, cavite)  # remplir la cavité
+                cavites.append(cavite)
+
+    return cavites
+
+terrain = createGround(5, 5, 50)
+print("Terrain avant recherche des cavités :")
+print(terrain)
+
+cavites = rechercher_cavites(terrain)
+
+print("Cavités trouvées :")
+for index, cavite in enumerate(cavites):
+    print(f"Cavité {index + 1}: {cavite}")
+
+##############
+# exercice 4 #
+##############
+
+"""
+question 1 : recherche du meilleur chemin (2ème dans slide)
+
+question 2 : paramètres donnés +
+- chemin actuel
+- distance actuelle
+- meilleur chemin 
+- meilleure distance
+- villes visitées
+
+question 3 : ei = état actuel du chemin
+
+question 4 :
+- pour 1 chemin : quand on atteint la ville d'arrivée
+- pour meilleur chemin : quand tous les chemins on été parcourus
+
+question 5 :
+- vérifier si on est à la ville d'arrivée
+    - si oui, vérifier si le chemin est meilleur que le meilleur chemin
+        - si oui, remplacer le meilleur chemin
+    - backtracking pour trouver chemins restants
+- sinon, nouvelle étape
+    - nouvelle étape acceptable si ville à visiter pas encore visitée sur ce chemin
+
+question 6 : mettre à jour le chemin et la distance totale
+
+question 7 : quand on est arrivé à la ville souhaitée
+- mise à jour du plus court chemin & distance si besoin
+- retour à l'état précédent : enlever le dernier élément du chemin & soustraire la distance
+- enlever la ville de la liste des villes visitées (pour pouvoir y retourner dans de futurs chemins)
+"""
+
+
+# initialisation réseau
+def lire_reseau(fichier):
+    with open(fichier, 'r') as f:
+        villes = f.readline().strip().split() # 1ère ligne : noms des villes
+        
+        reseau = []
+        for ligne in f: # matrice réseau
+            reseau.append(list(map(int, ligne.strip().split())))
+    
+    return villes, reseau
+
+villes, reseau = lire_reseau('reseau.txt')
+
+
+# plus court chemin
+def recherche_plus_court_chemin(villes, reseau, D, A, visites=None, chemin_actuel=None, meilleure_distance=float('inf'), meilleur_chemin=None):
+    # Initialisations lors du premier appel
+    if visites is None:
+        visites = [False] * len(villes)
+    if chemin_actuel is None:
+        chemin_actuel = [D]
+    if meilleur_chemin is None:
+        meilleur_chemin = []
+
+    # Si on a atteint la ville d'arrivée
+    if D == A:
+        return chemin_actuel, 0  # On retourne le chemin et la distance 0
+
+    visites[villes.index(D)] = True
+    for voisin in range(len(villes)):
+        # Si le voisin est adjacent et n'a pas encore été visité
+        if reseau[villes.index(D)][voisin] > 0 and not visites[voisin]:
+            nouvelle_ville = villes[voisin]
+            nouvelle_distance = reseau[villes.index(D)][voisin]
+            
+            # Appel récursif pour explorer ce voisin
+            sous_chemin, sous_distance = recherche_plus_court_chemin(villes, reseau, nouvelle_ville, A, visites[:], chemin_actuel + [nouvelle_ville], meilleure_distance, meilleur_chemin)
+            
+            # Si un chemin plus court a été trouvé, on met à jour
+            if sous_chemin and sous_distance + nouvelle_distance < meilleure_distance:
+                meilleure_distance = sous_distance + nouvelle_distance
+                meilleur_chemin = sous_chemin
+
+    # Retour du meilleur chemin trouvé
+    if meilleur_chemin:
+        return meilleur_chemin, meilleure_distance
+    else:
+        return None, float('inf')
+
+D = 'S0'  # départ
+A = 'S1'  # arrivée
+chemin, distance = recherche_plus_court_chemin(villes, reseau, D, A)
+if chemin :
+    print("Meilleur chemin :", " -> ".join(chemin))
+    print("Distance totale :", distance, "km")
+else :    
+    print("Aucun chemin trouvé entre", D, "et", A)
+
+##############
+# exercice 5 #
+##############
+
+"""
+question 1 : recherche d'un chemin (1er dans slide)
+
+question 2 : en plus de Valeurs :
+- nombre cible
+- historique
+
+question 3 : l'algorithme s'arrête quand on atteint le nombre cible
+
+question 4 : opérations possibles :
+- N1 + N2
+- N1 * N2
+- N1 - N2
+- N2 - N1
+- N1 / N2 si N2 != 0 et que N1 est divisible par N2
+- N2 / N1 si N1 != 0 et que N2 est divisible par N1
+
+question 5 :
+- enlever les 2 nombres de la liste
+- rajouter le résultat de l'opération à la liste
+- rajouter l'opération à l'historique
+
+question 6 :
+- si on a atteint le nombre cible, sortie de la fonction
+- sinon, retour sur trace (dé-faire ce qu'on a fait question 5)
+"""
+
+# choix nombres et cible
+nombres_disponibles = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 25, 50, 75, 100]
+valeurs = np.random.choice(nombres_disponibles, size=6, replace=False)
+
+resultat_cible = np.random.randint(100, 1000)
+
+
+# opérations acceptables
+def operations_acceptables(N1, N2):
+    operations = []
+    
+    if N1 > N2:
+        operations.append((N1, N2, '+'))
+        operations.append((N1, N2, '-'))
+        operations.append((N1, N2, '*'))
+        
+        if N2 != 0 and N1 % N2 == 0:
+            operations.append((N1, N2, '/'))
+
+    return operations
+
+
+# effectuer opération
+def effectuer_operation(N1, N2, operateur):
+    if operateur == '+':
+        return N1 + N2
+    elif operateur == '-':
+        return N1 - N2
+    elif operateur == '*':
+        return N1 * N2
+    elif operateur == '/': # pas besoin de vérifier qu'on a pas de division par 0 puisqu'on le fait dans operations_acceptables
+        return N1 // N2
+    else:
+        raise ValueError("Opérateur invalide")
+
+
+# compte est bon
+def compte_est_bon(valeurs, resultat_cible, historique_operations):
+    # vérifier si le résultat cible est atteint
+    if resultat_cible in valeurs:
+        print("Solution trouvée:", historique_operations)
+        return True
+
+    # toutes les permutations de paires de valeurs
+    for N1, N2 in permutations(valeurs, 2):
+        operations = operations_acceptables(N1, N2)
+        for op in operations:
+            # deepcopy car copy utilise une référence
+            nouvelles_valeurs = deepcopy(valeurs)
+
+            nouvelles_valeurs.remove(N1)
+            nouvelles_valeurs.remove(N2)
+
+            resultat = effectuer_operation(N1, N2, op)
+
+            nouvelles_valeurs.append(resultat)
+
+            # deepcopy pour l'historique
+            nouvelles_operations = deepcopy(historique_operations)
+            nouvelles_operations.append(f"{N1} {op} {N2} = {resultat}")
+
+            # appel récursif
+            if compte_est_bon(nouvelles_valeurs, resultat_cible, nouvelles_operations):
+                return True
+
+    return False
+
+print("Valeurs choisies :", valeurs)
+print("Résultat à rechercher :", resultat_cible)
+if not compte_est_bon(valeurs.tolist(), resultat_cible, []):
+    print("Aucune solution trouvée.")
+
+##############
+# exercice 6 #
+##############
+
+"""
+question 1 : recherche du meilleur chemin (2ème dans slide)
+
+question 2 :
+- liste des objets dans le sac
+- poids du sac
+- valeur dans le sac
+
+question 3 : ei = état actuel du sac et des objets restants
+
+question 4 : l'algorithme s'arrête quand on a testé toutes les dispositions possibles
+
+question 5 : 
+- si on a atteint le poids maximum, vérifier si on a la nouvelle meilleure valeur puis backtrack
+- sinon, chercher un nouvel objet à mettre dans le sac
+    - acceptable si ce nouvel objet ne fait pas déborder le poids du sac
+- si on en trouve pas, vérifier si on a la nouvelle meilleure valeur puis backtrack
+
+question 6 :
+- ajouter l'objet choisi à la liste des objets dans le sac
+- ajouter son poids au poids du sac
+- ajouter sa valeur à la valeur dans le sac
+
+question 7 : backtrack jusqu'à sortie de la fonction et retour de la configuration optimale
+"""
+
+
+# structure de données 
+objets = [
+    {"nom": 1, "prix": 4, "poids": 5},
+    {"nom": 2, "prix": 4, "poids": 7},
+    {"nom": 3, "prix": 3, "poids": 2},
+    {"nom": 4, "prix": 3, "poids": 2},
+    {"nom": 5, "prix": 5, "poids": 6},
+    {"nom": 6, "prix": 5, "poids": 8},
+    {"nom": 7, "prix": 3, "poids": 3},
+    {"nom": 8, "prix": 3, "poids": 4},
+    {"nom": 9, "prix": 5, "poids": 9},
+    {"nom": 10, "prix": 6, "poids": 11},
+    {"nom": 11, "prix": 5, "poids": 8},
+    {"nom": 12, "prix": 5, "poids": 7}
+]
+capacite_sac = 15
+
+
+# accepte
+def accepte(sac, objet, capacite_sac):
+    poids_total = sum(item['poids'] for item in sac)
+    
+    return poids_total + objet['poids'] <= capacite_sac
+
+
+# recherche solution
+def sac_a_dos(objets, capacite_sac, sac=[], valeur_actuelle=0, meilleure_valeur=[0], meilleure_config=[[]], indice=0):
+    if indice >= len(objets):
+        if valeur_actuelle > meilleure_valeur[0]: # conditions d'arrêt
+            meilleure_valeur[0] = valeur_actuelle
+            meilleure_config[0] = sac.copy()
+        return
+    
+    for i in range(indice, len(objets)): # parcours des objets
+        objet = objets[i]
+        
+        if accepte(sac, objet, capacite_sac): # si on peut ajouter l'objet
+            sac.append(objet)
+            sac_a_dos(objets, capacite_sac, sac, valeur_actuelle + objet['prix'], meilleure_valeur, meilleure_config, i + 1)
+            sac.pop() # backtrack
+
+    # si on ne peut pas ajouter d'objet
+    sac_a_dos(objets, capacite_sac, sac, valeur_actuelle, meilleure_valeur, meilleure_config, indice + 1)
+
+meilleure_valeur = [0]
+meilleure_config = [[]]
+sac_a_dos(objets, capacite_sac, meilleure_valeur=meilleure_valeur, meilleure_config=meilleure_config)
+
+print("Meilleure valeur finale:", meilleure_valeur[0])
+print("Configuration optimale:", [obj['nom'] for obj in meilleure_config[0]])
+
+##############
+# exercice 7 #
+##############
+
+# structures de données
+echiquier = [[0 for _ in range(8)] for _ in range(8)]
+positions_reines = []  # tuple (ligne, colonne)
+
+def afficher_echiquier(echiquier):
+    for ligne in echiquier:
+        print(' '.join(str(cell) for cell in ligne))
+    print()
+
+
+# solution
+def marquer_menaces(echiquier, ligne, col, numero_reine):
+    for c in range(8):
+        if echiquier[ligne][c] == 0:
+            echiquier[ligne][c] = numero_reine # ligne
+
+    for r in range(8):
+        if echiquier[r][col] == 0:
+            echiquier[r][col] = numero_reine # colonne
+
+    for d in range(-8, 8): # diagonales
+        x, y = ligne + d, col + d  # diagonale droite
+        if 0 <= x < 8 and 0 <= y < 8 and echiquier[x][y] == 0:
+            echiquier[x][y] = numero_reine
+            
+        x, y = ligne + d, col - d  # diagonale gauche
+        if 0 <= x < 8 and 0 <= y < 8 and echiquier[x][y] == 0:
+            echiquier[x][y] = numero_reine
+
+def retirer_menaces(echiquier, numero_reine):
+    for r in range(8):
+        for c in range(8):
+            if echiquier[r][c] == numero_reine:
+                echiquier[r][c] = 0 # réinitialiser toutes les cases contenant le numéro de la reine
+
+def placer_reine(echiquier, ligne):
+    if ligne >= 8:
+        return True  # toutes les reines sont placées
+
+    for col in range(8):
+        if echiquier[ligne][col] == 0:  # si la case est libre
+            numero_reine = ligne + 1  # numéro de la reine (1 à 8)
+            echiquier[ligne][col] = numero_reine  # place la reine
+            positions_reines.append((ligne, col))  # enregistre la position
+
+            marquer_menaces(echiquier, ligne, col, numero_reine)
+
+            if placer_reine(echiquier, ligne + 1):
+                return True # placement OK
+
+            # backtracking : placement non réussi
+            retirer_menaces(echiquier, numero_reine)
+            echiquier[ligne][col] = 0
+            positions_reines.pop()
+
+    return False  # aucune position valide trouvée
+
+if placer_reine(echiquier, 0):
+    print("Solution trouvée :")
+    afficher_echiquier(echiquier)
+    print("Positions des reines :", positions_reines)
+else:
+    print("Aucune solution trouvée.")
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 748101_solutions_td5.py 
+ 
+import random
+
+##############
+# exercice 1 #
+##############
+
+# individu aléatoire
+def create_individual():
+    rand_list=[]
+    for i in range(8):
+        rand_list.append(random.randint(1,8))
+    return rand_list
+
+
+# initialisation population
+def initialize_population(pop_size):
+    population = [create_individual() for _ in range(pop_size)]
+    return population
+
+
+# fonction de fitness
+def fitness(individual):
+    conflicts = 0
+
+    # diagonales
+    for i in range(1, 8):
+        for j in range(i + 1, 9):
+            if abs(i - j) == abs(individual[i-1] - individual[j-1]) :
+                conflicts += 1 
+    
+    # colonnes
+    seen = []
+    for num in individual:
+        if num not in seen:
+            count = individual.count(num)
+            if count > 1:
+                conflicts += count - 1
+            seen.append(num)
+    
+    return conflicts
+
+
+# fonction de sélection
+def tournament_selection(population, tournament_size):
+    tournament = random.sample(population, tournament_size)
+    tournament.sort(key=lambda x: fitness(x))
+    return tournament[0]
+
+
+# fonction de mutation
+def mutate(individual, mutation_rate):
+    if random.random() < mutation_rate:
+        i = random.randint(0, 7)
+        
+        if individual[i] == 8: # ne pas sortir de l'échiquier
+            individual[i] -= 1
+        elif individual[i] == 1:
+            individual[i] += 1
+        else:
+            if random.randint(0, 1): # incrémenter ou décrémenter au hasard
+                individual[i] += 1
+            else:
+                individual[i] -= 1
+    
+    return individual
+
+# fonction de croisement
+def crossover(parent1, parent2):
+    point = random.randint(1, len(parent1) - 1)  # point de croisement aléatoire
+    
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+    
+    return child1, child2
+
+
+# algorithme complet
+pop_size = 100
+max_generations = 50
+mutation_rate = 0.02
+tournament_size = 25
+
+solution = None
+
+population = initialize_population(pop_size)
+
+for generation in range(max_generations):
+    # si la meilleure solution a un fitness de 0, nous avons trouvé la solution
+    population.sort(key=lambda x: fitness(x))
+    if fitness(population[0]) == 0:
+        print(f"Solution trouvée dans la génération {generation}: {population[0]}")
+        solution = population[0]
+        break
+    
+    print(f"Meilleur fitness pour la génération {generation} = {fitness(population[0])}")
+
+    # sélection naturelle : la meilleure moitié de la population survit
+    new_population = population[:pop_size // 2]
+
+    # croisements remplissent la nouvelle génération
+    while len(new_population) < pop_size:
+        parent1 = tournament_selection(population, tournament_size)
+        parent2 = tournament_selection(population, tournament_size)
+        
+        # croisement
+        child1, child2 = crossover(parent1, parent2)
+        # mutations
+        child1 = mutate(child1, mutation_rate)
+        child2 = mutate(child2, mutation_rate)
+                    
+        new_population.extend([child1, child2])
+    
+    population = new_population
+
+if not solution :
+    print(f"Solution non trouvée après {max_generations} générations")
+
+
+# visualisation
+def afficher_echiquier_ascii(solution):
+    # créer un échiquier vide de 8x8
+    echiquier = [['.' for _ in range(8)] for _ in range(8)]
+    
+    # placer les dames sur l'échiquier selon les positions de la solution
+    for ligne, colonne in enumerate(solution):
+        echiquier[ligne][colonne-1] = 'X'
+
+    # afficher l'échiquier
+    for ligne in echiquier:
+        print(' '.join(ligne))
+
+if solution :
+    afficher_echiquier_ascii(solution)
+
+
+##############
+# exercice 2 #
+##############
+
+# structure de données
+distances = {
+    "Berlin": {"Madrid": 2320, "Rome": 1507, "Paris": 1050, "Vienne": 640, "Hambourg": 290, "Varsovie": 575, "Bucarest": 1698, "Budapest": 873, "Barcelone": 1882},
+    "Madrid": {"Berlin": 2320, "Rome": 1962, "Paris": 1278, "Vienne": 2382, "Hambourg": 2173, "Varsovie": 2925, "Bucarest": 3347, "Budapest": 2525, "Barcelone": 627},
+    "Rome": {"Berlin": 1507, "Madrid": 1962, "Paris": 1461, "Vienne": 1124, "Hambourg": 1687, "Varsovie": 1787, "Bucarest": 2040, "Budapest": 1218, "Barcelone": 1343},
+    "Paris": {"Berlin": 1050, "Madrid": 1278, "Rome": 1461, "Vienne": 1235, "Hambourg": 907, "Varsovie": 1597, "Bucarest": 2310, "Budapest": 1484, "Barcelone": 1035},
+    "Vienne": {"Berlin": 640, "Madrid": 2382, "Rome": 1124, "Paris": 1235, "Hambourg": 990, "Varsovie": 672, "Bucarest": 1070, "Budapest": 244, "Barcelone": 1777},
+    "Hambourg": {"Berlin": 290, "Madrid": 2173, "Rome": 1687, "Paris": 907, "Vienne": 990, "Varsovie": 853, "Bucarest": 1982, "Budapest": 1156, "Barcelone": 1787},
+    "Varsovie": {"Berlin": 575, "Madrid": 2925, "Rome": 1787, "Paris": 1597, "Vienne": 672, "Hambourg": 853, "Bucarest": 1395, "Budapest": 858, "Barcelone": 2349},
+    "Bucarest": {"Berlin": 1698, "Madrid": 3347, "Rome": 2040, "Paris": 2310, "Vienne": 1070, "Hambourg": 1982, "Varsovie": 1395, "Budapest": 836, "Barcelone": 2748},
+    "Budapest": {"Berlin": 873, "Madrid": 2525, "Rome": 1218, "Paris": 1484, "Vienne": 244, "Hambourg": 1156, "Varsovie": 858, "Bucarest": 836, "Barcelone": 1923},
+    "Barcelone": {"Berlin": 1882, "Madrid": 627, "Rome": 1343, "Paris": 1035, "Vienne": 1777, "Hambourg": 1787, "Varsovie": 2349, "Bucarest": 2748, "Budapest": 1923}
+}
+
+villes = list(distances.keys())
+
+# distance entre 2 villes
+def distance(ville1, ville2):
+    return distances[ville1][ville2]
+
+
+# initialisation population
+def initialize_population(pop_size):
+    population = [random.sample(villes, len(villes)) for _ in range(pop_size)]
+    return population
+
+
+# fonction de fitness
+def fitness(individual):
+    dist = 0
+    
+    trajets = [[individual[i], individual[(i+1) % len(individual)]] for i in range(len(individual))]
+
+    for i in trajets :
+        dist += distance(i[0], i[1])
+    
+    return dist
+
+
+# fonction de sélection
+def tournament_selection(population, tournament_size):
+    tournament = random.sample(population, tournament_size)
+    tournament.sort(key=lambda x: fitness(x))
+    return tournament[0]
+
+
+# fonction de mutation
+def mutate(individual, mutation_rate):
+    if random.random() < mutation_rate:
+        i, j = random.sample(range(len(individual)), 2) # 2 indexes au hasard
+        
+        individual[i], individual[j] = individual[j], individual[i] # échange
+    
+    return individual
+
+
+# fonction de croisement
+def crossover(parent1, parent2):
+    point = random.randint(1, len(parent1) - 1)  # point de croisement aléatoire
+    
+    child1 = parent1[:point]
+    child1 += [city for city in parent2 if city not in child1]
+    
+    child2 = parent2[:point]
+    child2 += [city for city in parent1 if city not in child2]
+    
+    return child1, child2
+
+
+# algorithme complet
+pop_size = 200
+max_generations = 100
+mutation_rate = 0.02
+tournament_size = 25
+
+population = initialize_population(pop_size)
+
+population.sort(key=lambda x: fitness(x))
+solution = population[0]
+generation_solution = 0
+
+for generation in range(max_generations):
+    # mise à jour de la meilleure solution
+    population.sort(key=lambda x: fitness(x))
+    if fitness(population[0]) < fitness(solution):
+        solution = population[0]
+        generation_solution = generation
+        
+    # sélection naturelle : la meilleure moitié de la population survit
+    new_population = population[:pop_size // 2]
+
+    # croisements remplissent la nouvelle génération
+    while len(new_population) < pop_size:
+        parent1 = tournament_selection(population, tournament_size)
+        parent2 = tournament_selection(population, tournament_size)
+        
+        # croisement
+        child1, child2 = crossover(parent1, parent2)
+        # mutations
+        child1 = mutate(child1, mutation_rate)
+        child2 = mutate(child2, mutation_rate)
+                    
+        new_population.extend([child1, child2])
+    
+    population = new_population
+
+print(f"Meilleure solution trouvée : {solution}, de {fitness(solution)} km, trouvée à la génération {generation_solution}")
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 750511_ProDyn1-2.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Nov 27 14:17:43 2025
+
+@author: pa_bisgambiglia
+"""
+import random as rd
+import copy
+import math
+
+"""----------------------------------------------
+        Exercice 1 : Suite de Fibonacci
+   ----------------------------------------------"""
+
+########### Q1 - Version récursive ###########
+def fib_recursive(n):
+    if (n==1) or (n==0) :
+        return 1
+    return fib_recursive(n-1)+fib_recursive(n-2)
+
+    # test de la Q1 
+#print(fib_recursive(10))
+
+########### Q2 - Version récursive avec mémorisation ###########
+def fib_memorisation(nb):
+    fibonacci = {0 : 1, 1 : 1}      #Création des données initiales
+    for i in range(nb):
+        n=rd.randint(0, 20)         #Choix aléatoire des valeurs de fibonacci à calculer
+        if n in fibonacci :
+            print(f'{n:<5} : {fibonacci[n]:<10} : TRUE')
+        else :
+            fibonacci[n]=fib_recursive(n)
+            print(f'{n:<5} : {fibonacci[n]}')
+
+    # test de la Q2 
+#fib_memorisation(20)
+
+########### Q3 - Version dynamique  ###########
+def fib_dynamique(n):
+    fibonacci = [0]*(n+1)
+    fibonacci[0]=1 ; fibonacci[1]=1
+    for i in range(2,n+1):
+        fibonacci[i]=fibonacci[i-1]+fibonacci[i-2]
+    print(fibonacci[n])
+        
+    # test de la Q3 
+#fib_dynamique(20)
+
+"""----------------------------------------------
+        Exercice 2 : Rendu des pièces
+   ----------------------------------------------"""
+
+########### Q1 - Algorithme glouton ###########
+Pieces=sorted([1, 6, 5], reverse=True)              #Trie d'une liste en ordre décroissant
+
+def rendu_glouton(somme):
+    rendu={} ; ind=0
+    while (somme>0) and (ind<len(Pieces)) :
+        if somme>Pieces[ind] :
+            rendu[Pieces[ind]]=somme//Pieces[ind]   #Nombre de Pièces[ind] à rendre
+            somme=somme%Pieces[ind]                 #somme restante
+        ind+=1
+    if somme==0 : 
+        for key, value in rendu.items() :
+            print(f'Piece {key:<10} : {value}')
+    else :
+        print('Pas de rendu possible')
+
+    # test de la Q1 
+#rendu_glouton(10)
+
+########### Q2 - Version récursive  ###########
+solution={"Pieces" : {}, "Nombre" : math.inf, "Somme" : 0}
+rendu={"Pieces" : {}, "Nombre" : 0, "Somme" : 0}
+
+def rendu_recursive(ei):
+    global solution, rendu, Pieces, somme
+    #Test d'arret 1 - Un solution est trouvée
+    if rendu["Somme"]==somme :
+        if rendu["Nombre"]<solution["Nombre"] : solution=copy.deepcopy(rendu)
+        return 
+    #Test d'arret 2 - Pas de solution 
+    if ei==len(Pieces) : return 
+    #Traitement de la ei ième piece
+    reste = (somme-rendu["Somme"])
+    if reste>=Pieces[ei]:
+        rendu["Pieces"][Pieces[ei]]=reste//Pieces[ei]
+        rendu["Nombre"] += rendu["Pieces"][Pieces[ei]]
+        rendu["Somme"] += Pieces[ei]*rendu["Pieces"][Pieces[ei]]
+        rendu_recursive(ei+1)
+        rendu["Nombre"] -= rendu["Pieces"][Pieces[ei]]
+        rendu["Somme"] -= Pieces[ei]*rendu["Pieces"][Pieces[ei]]
+        del rendu["Pieces"][Pieces[ei]]
+    rendu_recursive(ei+1)
+
+    # test de la Q2 
+#somme=11    
+#rendu_recursive(0)
+
+########### Q3 - Version dynamique  ###########
+
+def rendu_dynamique(somme):
+    global optimum, Pieces
+    optimum=[math.inf]*(somme+1)
+    optimum[0]=0
+    
+    for N in range(1,somme+1):
+        for pi in Pieces :
+            if N>=pi : 
+                optimum[N]=min(optimum[N], optimum[N-pi]+1)
+    return optimum
+
+    # test de la Q3
+#optimum=rendu_dynamique(11)
+
+########### Q4 - Version dynamique avec trace  ###########
+def rendu_trace(somme):
+    global optimum, Pieces
+    optimum=[math.inf]*(somme+1)
+    optimum[0]=0
+    trace=[0]*(somme+1)
+
+    for N in range(1,somme+1):
+        for pi in Pieces :
+            if N>=pi : 
+                if optimum[N]>(optimum[N-pi]+1) :
+                    trace[N]=N-pi
+                optimum[N]=min(optimum[N], optimum[N-pi]+1)
+    return optimum, trace
+
+    # test de la Q4
+#optimum, trace=rendu_trace(11)
+
+########### Q5 - Affichage de la trace  ###########
+def pieces_rendues(somme):
+    global optimum, trace
+    if optimum[somme]==math.inf : 
+        print(f"il n'y a pas de solution pour une rendu de {somme} euros")
+        return
+    reste=somme
+    while reste>0 :
+        print(f'une pièce de {reste-trace[reste]} euros' )
+        reste=trace[reste]
+        
+    # test de la Q4
+#pieces_rendues(8)
+ 
+-------------------------- 
+ 
+NOM DU FICHIER : 750512_ProDyn3-4.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Dec  8 07:49:02 2025
+
+@author: pa_bisgambiglia
+"""
+import numpy as np
+import copy
+import math
+
+"""----------------------------------------------
+        Exercice 3 : sac à dos
+   ----------------------------------------------"""
+objets = np.loadtxt("Sac a dos.txt", dtype=int)
+
+########### Q1 - Couts récursive ###########
+def couts_recursive(Taille):
+    global objets
+    C=np.zeros([objets.shape[0], Taille+1])
+    for i in range(1,objets.shape[0]):
+        for w in range(1,Taille+1):
+            cn, wn=objets[i,1], objets[i,2]
+            if w<wn : C[i,w]=C[i-1,w]
+            else :
+                C[i,w]=max(C[i-1,w], C[i-1,w-wn]+cn)
+    return C
+
+    # test de la Q1
+#C=couts_recursive(15)
+
+########### Q2 - Liste des objets dans le sac ###########
+
+def liste_objets(poids, C) :
+    w=poids
+    sac=[]
+    i=objets.shape[0]-1
+    while w>0 and i>0 :
+        wn = objets[i,2]
+        if C[i,w]!=C[i-1,w] : 
+            sac.append(i)
+            w=w-wn
+        i=i-1
+    return sac
+
+    # test de la Q2
+#sac = liste_objets(15,C)
+
+"""----------------------------------------------
+        Exercice 4 : infiltration
+   ----------------------------------------------"""
+couches = np.loadtxt("Infiltration.txt", dtype=int)
+solution={"Cellules" : [], "Durée" : math.inf}
+chemin={"Cellules" : [], "Durée" : 0}
+
+
+########### Q1 - Infiltration récursive ###########
+
+def acceptable(e):
+    global couches
+    if e<0 : return False
+    if e>=couches.shape[1] : return False
+    return True
+    
+def infiltration(c, ei):
+    global couches, solution, chemin
+    if c==couches.shape[0] :
+        if chemin["Durée"]<solution["Durée"] :
+            solution=copy.deepcopy(chemin)
+        return
+    if couches[c,ei]==-1 : return False
+    for e in [ei-1, ei, ei+1] :
+        if acceptable(e):
+            chemin["Cellules"].append(ei)
+            chemin["Durée"] += couches[c,ei]
+            infiltration(c+1, e)
+            chemin["Cellules"].pop() 
+            chemin["Durée"] -= couches[c,ei]
+            
+    # test de la Q1            
+#infiltration(0,1)
+
+########### Q2 - Toutes les entrées ###########
+
+def best_infiltration():
+    global couches, solution, chemin
+    for ei in range(couches.shape[1]):
+        chemin["Cellules"]=[]; chemin["Durée"]=0
+        infiltration(0, ei)
+
+    # test de la Q2            
+#best_infiltration()
+
+########### Q3 - Programmation dynamique ###########
+
+def infiltration_dynamique():
+    global couches
+    durees=np.full(couches.shape, math.inf, dtype="int")
+    durees[0,:]=couches[0,:]
+    for c in range(1,couches.shape[0]):
+        for ei in range(couches.shape[1]):
+            for e in [ei-1, ei, ei+1] :
+                if acceptable(e):
+                    durees[c,ei]=min(durees[c,ei], durees[c-1,e]+couches[c,ei])
+    return durees
+
+    # test de la Q3            
+durees=infiltration_dynamique()
+
+########### Q4 - Recherche du chemin ###########
+
+def parcours_infiltration(durees):
+    global couches
+    parcours=[]
+    parcours.append(int(durees[-1,:].argmin()))
+    for c in range(durees.shape[0]-2,-1,-1):
+        pos=math.inf ; value=math.inf
+        for e in [parcours[-1]-1, parcours[-1], parcours[-1]+1] :
+            if (acceptable(e) and (durees[c,e]<value)) :
+                    pos=e ; value=durees[c,e]
+        parcours.append(pos) 
+    return parcours
+
+    # test de la Q4           
+#parcours=parcours_infiltration(durees)
+#parcours.reverse()
+#print(parcours) 
+-------------------------- 
+ 
+NOM DU FICHIER : 750513_ProDyn5-8.py 
+ 
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Dec  8 19:32:29 2025
+
+@author: pa_bisgambiglia
+"""
+
+import numpy as np
+import random as rd
+import copy
+import math
+
+"""----------------------------------------------
+        Exercice 5 : Ordonnancement d'intervalles
+   ----------------------------------------------"""
+ordonnancement = np.loadtxt("Ordonnancement.txt", dtype=int)
+
+
+########### Q1 - Ordonnanceùent récursive ###########
+
+def acceptable(e):
+    global ordonnancement, serie
+    if serie["Value"]==0 : der=0
+    else : der=serie["Intervalles"][-1]
+    if (ordonnancement[e,1]>=ordonnancement[der,2]) : return True
+    return False
+
+def ordonnancement_recursive(ei):
+    global ordonnancement, solution, serie
+    if (ei==ordonnancement.shape[0]) :
+        if serie["Value"]>solution["Value"] :
+            solution=copy.deepcopy(serie)
+        return
+    if acceptable(ei):
+        serie["Intervalles" ].append(ei)
+        serie["Value"] += ordonnancement[ei,3]
+        ordonnancement_recursive(ei+1)
+        serie["Value"] -= ordonnancement[ei,3]
+        serie["Intervalles" ].pop()
+    ordonnancement_recursive(ei+1)
+
+    # test de la Q1  
+#solution={"Intervalles" : [], "Value" : 0}
+#serie={"Intervalles" : [], "Value" : 0}          
+#ordonnancement_recursive(1)
+
+########### Q2 - Recherche des prédécesseurs ###########
+
+def predecesseurs():
+    global ordonnancement
+    ordonnancement=np.c_[ordonnancement,[0]*ordonnancement.shape[0]]
+    for N in range(1,ordonnancement.shape[0]):
+        d=ordonnancement[N,1] ; pre=N-1
+        while ordonnancement[pre,2]>d : pre-=1
+        ordonnancement[N,4]=pre
+    
+    # test de la Q2            
+#predecesseurs()
+      
+########### Q3 - Ordonnanceùent dynamique ###########
+
+def ordonnancement_dynamique():
+    global ordonnancement
+    predecesseurs()
+    optimum=[0]*(ordonnancement.shape[0])
+    for N in range(1,ordonnancement.shape[0]) :
+        pn=ordonnancement[N,4]; vn=ordonnancement[N,3]
+        optimum[N]=max(optimum[N-1],optimum[pn]+vn)
+    return optimum
+
+    # test de la Q3         
+#optimum=ordonnancement_dynamique()
+
+########### Q4 - Recherche des intervalles ###########
+
+def intervalles(N):
+    global ordonnancement, optimum
+    Liste_intervalles=[]
+    while N>0 : 
+        pre=int(ordonnancement[N,4])
+        if optimum[N]>optimum[pre]:
+            Liste_intervalles.append(N)
+        N=pre
+    return Liste_intervalles
+
+    # test de la Q4        
+#Liste_intervalles=intervalles(6)
+
+"""----------------------------------------------
+        Exercice 6 : Distance d'édition
+   ----------------------------------------------"""
+
+########### Q1 - Distance d'édition dynamique ###########
+
+def distance_edition(Mot1, Mot2):
+    Distance=np.zeros((len(Mot1)+1,len(Mot2)+1))
+    for m in range(1,len(Mot1)+1) : Distance[m,0]=m
+    for n in range(1,len(Mot2)+1) : Distance[0,n]=n
+    for m in range(1,len(Mot1)+1) :
+        for n in range(1,len(Mot2)+1) :
+            Distance[m,n]=min(Distance[m-1,n]+1,Distance[m,n-1]+1)
+            if Mot1[m-1]!=Mot2[n-1] :
+                Distance[m,n]=min(Distance[m,n], Distance[m-1,n-1]+1)
+            else :
+                Distance[m,n]=min(Distance[m,n], Distance[m-1,n-1])
+    return Distance
+
+    # test de la Q1
+#Distance=distance_edition("DISTANCE","DETENTES")
+
+
+"""----------------------------------------------
+        Exercice 7 : Plus longue sous suite
+   ----------------------------------------------"""
+
+########### Q1 - Plus longue sous suite récursive ###########
+
+def PLSS_recursive(m, n):
+    global Mot1, Mot2
+    if (m==0) or (n==0) :
+        return 0
+    PLSS=max(PLSS_recursive(m-1,n), PLSS_recursive(m,n-1))
+    plus=0
+    if Mot1[m-1]==Mot2[n-1] : plus=1
+    return max(PLSS, PLSS_recursive(m-1,n-1)+plus)
+    
+    # test de la Q1
+#Mot1="DISTANCE"
+#Mot2="DETENTES"
+#PLSS=PLSS_recursive(6,6)
+
+########### Q2 - Plus longue sous suite récursive avec enregistrement ###########
+    
+def memoire(m,n) :
+    PLSS=np.full((m,n), -1, dtype="int")
+    for i in range(m) : PLSS[i,0]=0
+    for i in range(n) : PLSS[0,i]=0
+    return PLSS
+
+def PLSS_memoire(m, n):
+    global Mot1, Mot2, PLSS
+    if (m==0) or (n==0) :
+        return 0
+    if PLSS[m-1,n]!=-1 : V1=PLSS[m-1,n]
+    else : V1=PLSS_memoire(m-1,n)
+    if PLSS[m,n-1]!=-1 : V2=PLSS[m,n-1]
+    else : V2=PLSS_memoire(m,n-1)
+    if PLSS[m-1,n-1]!=-1 : V3=PLSS[m-1,n-1]
+    else : V3=PLSS_memoire(m-1,n-1)
+    if Mot1[m-1]==Mot2[n-1] : V3=V3+1
+    PLSS[m,n]=max(V1,V2,V3)
+    return PLSS[m,n]
+    
+    # test de la Q2
+#Mot1="DISTANCE" ; Mot2="DETENTES"
+#PLSS=memoire(len(Mot1)+1,len(Mot2)+1)
+#PLSS_recursive_memoire(len(Mot2),len(Mot2))
+
+########### Q3 - Plus longue sous suite récursive avec enregistrement (simplifié) ###########
+
+def PLSS_simplifie(m, n):
+    global Mot1, Mot2, PLSS
+    if (m==0) or (n==0) :
+        return 0
+    if PLSS[m-1,n]!=-1 : V1=PLSS[m-1,n]
+    else : V1=PLSS_simplifie(m-1,n)
+    if PLSS[m-1,n-1]!=-1 : V3=PLSS[m-1,n-1]
+    else : V3=PLSS_memoire(m-1,n-1)
+    if Mot1[m-1]==Mot2[n-1] : V3=V3+1
+    if (V1!=V3) : 
+        PLSS[m,n]=max(V1,V3)
+    else :
+        if PLSS[m,n-1]!=-1 : V2=PLSS[m,n-1]
+        else : V2=PLSS_simplifie(m,n-1)
+        PLSS[m,n]=max(V1,V2,V3)
+    return PLSS[m,n]
+
+    # test de la Q3      
+#Mot1="DISTANCE" ; Mot2="DETENTES"
+#PLSS=memoire(len(Mot1)+1,len(Mot2)+1)
+#PLSS_simplifie(len(Mot2),len(Mot2))
+
+########### Q4 - Plus longue sous suite dynamique ###########
+
+def PLSS_dynamique():
+    global Mot1, Mot2
+    PLSS=np.zeros((len(Mot1)+1, len(Mot2)+1))
+    for m in range(1,len(Mot1)+1) :
+        for n in range(1, len(Mot2)+1):
+            plus=0
+            if Mot1[m-1]==Mot2[n-1] : plus=1
+            PLSS[m,n]=max(PLSS[m-1,n], PLSS[m,n-1], PLSS[m-1,n-1]+plus)
+    return PLSS
+
+    # test de la Q4
+#Mot1="DISTANCE" ; Mot2="DETENTES"
+#PLSS=PLSS_dynamique()
+
+
+"""----------------------------------------------
+        Exercice 8 : Découpe de la barre de métal
+   ----------------------------------------------"""
+   
+prix=[0,2,5,6,11,13,15,17,21]
+
+########### Q1 - Découpe dynamique ###########
+
+def decoupe_dynamique():
+    maxPrix=[0]*len(prix) 
+    for n in range(1,len(prix)):
+       maxPrix[n]=prix[n]
+       for i in range(0,n+1):
+           if (prix[i]+maxPrix[n-i])>maxPrix[n] :
+               maxPrix[n]=prix[i]+maxPrix[n-i]
+    return maxPrix
+
+    # test de la Q1
+#maxPrix=decoupe_dynamique()
+
+########### Q2 - Découpe dynamique avec les coupes ###########
+
+def decoupe():
+    maxPrix=[0]*len(prix) 
+    Coupe=[0]*len(prix)
+    for n in range(1,len(prix)):
+       maxPrix[n]=prix[n]
+       Coupe[n]=n
+       for i in range(0,n+1):
+           if (prix[i]+maxPrix[n-i])>maxPrix[n] :
+               maxPrix[n]=prix[i]+maxPrix[n-i]
+               Coupe[n]=i
+    return maxPrix, Coupe
+
+def afficheCoupe(n): 
+    global Coupe
+    Taille=n
+    while Taille>0: 
+        print(Coupe[Taille])
+        Taille=Taille-Coupe[Taille]
+
+    # test de la Q2
+#maxPrix, Coupe=decoupe()
+#afficheCoupe(7) 
+-------------------------- 
+ 
+NOM DU FICHIER : controle.py 
+ 
+# ==========================================
+# DESCRIPTION DE L'ALGORITHME DE BACKTRACKING
+# ==========================================
+
+# 1. À quelle condition l'algorithme doit-il s'arrêter ?
+# L'algorithme s'arrête lorsqu'il n'y a plus de cases vides dans la grille, 
+# ce qui signifie qu'une solution complète a été trouvée[cite: 9, 16, 17].
+
+# 2. Quelles sont les étapes à suivre à chaque itération de la récursivité ?
+# - Appeler find_empty pour trouver la prochaine case vide[cite: 15].
+# - Si une case est trouvée, essayer de placer successivement les chiffres de 1 à 9[cite: 3, 17].
+# - Pour chaque chiffre, vérifier sa validité avec is_valid[cite: 14].
+# - Si le chiffre est valide, le placer temporairement et appeler récursivement backtrack_sudoku[cite: 17].
+
+# 3. À quelle condition doit-on faire du backtracking ?
+# On effectue un backtracking si aucun des chiffres de 1 à 9 ne peut être placé 
+# de manière valide dans la case actuelle, ou si l'exploration des cases 
+# suivantes ne mène à aucune solution[cite: 11, 17].
+
+# 4. Quelles sont alors les étapes ?
+# - Réinitialiser la case actuelle à 0 (vide)[cite: 12].
+# - Revenir à l'étape précédente (remonter dans la récursion) pour essayer 
+#   une autre possibilité sur la case précédente[cite: 12, 17].
+
+
+def show_grid(grid):
+    """Affiche la grille de Sudoku avec le formatage demandé[cite: 18]."""
+    for i in range(len(grid)):
+        if i % 3 == 0 and i != 0:
+            print("-" * 21) [cite: 18]
+
+        for j in range(len(grid[0])):
+            if j % 3 == 0 and j != 0:
+                print("| ", end="") [cite: 18]
+
+            if grid[i][j] == 0:
+                print(". ", end="") [cite: 18]
+            else:
+                print(str(grid[i][j]) + " ", end="")
+
+        print()
+
+def find_empty(grid):
+    """Trouve la prochaine case vide (0) dans la grille[cite: 15]."""
+    for row in range(9):
+        for col in range(9):
+            if grid[row][col] == 0:
+                return (row, col) [cite: 15]
+    return None [cite: 16]
+
+def is_valid(grid, row, col, num):
+    """Vérifie si le chiffre 'num' peut être placé à (row, col)[cite: 14]."""
+    # Vérification de la ligne [cite: 4]
+    for j in range(9):
+        if grid[row][j] == num:
+            return False
+
+    # Vérification de la colonne [cite: 5]
+    for i in range(9):
+        if grid[i][col] == num:
+            return False
+
+    # Vérification de la région 3x3 [cite: 6]
+    start_row = (row // 3) * 3
+    start_col = (col // 3) * 3
+    for i in range(start_row, start_row + 3):
+        for j in range(start_col, start_col + 3):
+            if grid[i][j] == num:
+                return False
+
+    return True
+
+def backtrack_sudoku(grid):
+    """Résout la grille de Sudoku en utilisant le backtracking[cite: 17]."""
+    # Trouver la prochaine case vide [cite: 15]
+    empty = find_empty(grid)
+    
+    # Condition d'arrêt : plus de case vide, le Sudoku est résolu [cite: 16, 17]
+    if not empty:
+        return grid
+    
+    row, col = empty
+
+    # Tester les chiffres de 1 à 9 [cite: 3]
+    for num in range(1, 10):
+        if is_valid(grid, row, col, num):
+            grid[row][col] = num # Placement temporaire
+
+            # Appel récursif
+            if backtrack_sudoku(grid):
+                return grid
+
+            # Backtracking : on réinitialise si ça ne mène pas à une solution [cite: 11, 12]
+            grid[row][col] = 0
+
+    return None # Aucune solution trouvée pour cette branche [cite: 17]
+
+# --- Zone de Test ---
+
+# Grille fournie dans le sujet [cite: 20, 21]
+grid = [
+    [5, 3, 0, 0, 7, 0, 0, 0, 0],
+    [6, 0, 0, 1, 9, 5, 0, 0, 0],
+    [0, 9, 8, 0, 0, 0, 0, 6, 0],
+    [8, 0, 0, 0, 6, 0, 0, 0, 3],
+    [4, 0, 0, 8, 0, 3, 0, 0, 1],
+    [7, 0, 0, 0, 2, 0, 0, 0, 6],
+    [0, 6, 0, 0, 0, 0, 2, 8, 0],
+    [0, 0, 0, 4, 1, 9, 0, 0, 5],
+    [0, 0, 0, 0, 8, 0, 0, 7, 9]
+]
+
+print("Grille initiale :")
+show_grid(grid)
+print("\nRésolution en cours...\n")
+
+solution = backtrack_sudoku(grid)
+
+if solution:
+    print("Grille résolue :")
+    show_grid(solution)
+else:
+    print("Aucune solution n'existe pour cette grille.") 
+-------------------------- 
+ 
